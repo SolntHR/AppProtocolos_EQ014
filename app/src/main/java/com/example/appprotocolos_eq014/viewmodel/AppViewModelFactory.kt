@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.appprotocolos_eq014.data.SesionPreferencias
+import com.example.appprotocolos_eq014.model.uistate.CambioClavePendiente
 import com.example.appprotocolos_eq014.repository.CatalogoRepository
 import com.example.appprotocolos_eq014.repository.FotoPerfilRepository
 import com.example.appprotocolos_eq014.repository.InstrumentoRepository
@@ -23,6 +24,16 @@ const val ARG_ID_VISITA = "idVisita"
 object AppViewModelFactory {
 
     private fun CreationExtras.contexto(): Context = checkNotNull(this[APPLICATION_KEY])
+
+    fun cambiarClave(pendiente: CambioClavePendiente): ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            CambiarClaveViewModel(
+                usuarioRepository = UsuarioRepository(),
+                pendiente = pendiente,
+                guardarSesion = SesionPreferencias(contexto())::guardarSesion
+            )
+        }
+    }
 
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer {

@@ -11,6 +11,8 @@ data class Usuario(
     val telefono: String,
     val activo: Boolean,
     val tieneContrasena: Boolean = true,
+    val debeCambiarContrasena: Boolean = false,
+    val preguntaSeguridad: String? = null,
     val giro: String? = null,
     val contactoNombre: String? = null,
     val contactoCargo: String? = null,

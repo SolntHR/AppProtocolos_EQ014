@@ -47,6 +47,12 @@ data class CambiarRolRequest(val rol: String, val jefeId: Long, val contrasena: 
 
 data class CambiarActivoRequest(val activo: Boolean)
 
+data class CambiarPreguntaRequest(
+    val contrasena: String,
+    val pregunta: String,
+    val respuesta: String
+)
+
 data class CambiarContrasenaRequest(
     val actual: String,
     val nueva: String
@@ -93,7 +99,9 @@ data class UsuarioResponse(
     val tieneContrasena: Boolean,
     val giro: String?,
     val contactoNombre: String?,
-    val contactoCargo: String?
+    val contactoCargo: String?,
+    val debeCambiarContrasena: Boolean = false,
+    val preguntaSeguridad: String? = null
 )
 
 fun UsuarioResponse.aUsuario() = Usuario(
@@ -107,6 +115,8 @@ fun UsuarioResponse.aUsuario() = Usuario(
     telefono = telefono,
     activo = activo,
     tieneContrasena = tieneContrasena,
+    debeCambiarContrasena = debeCambiarContrasena,
+    preguntaSeguridad = preguntaSeguridad,
     giro = giro,
     contactoNombre = contactoNombre,
     contactoCargo = contactoCargo

@@ -3,9 +3,11 @@ package com.example.appprotocolos_eq014.data
 import android.content.Context
 import androidx.core.content.edit
 
-class SesionPreferencias (context: Context) {
+open class SesionPreferencias(context: Context?) {
 
-    private val prefs = context.getSharedPreferences("sesion_induztek", Context.MODE_PRIVATE)
+    private val prefs by lazy {
+        requireNotNull(context).getSharedPreferences("sesion_induztek", Context.MODE_PRIVATE)
+    }
 
     companion object {
         private const val CLAVE_ID_USUARIO = "id_usuario"
@@ -13,18 +15,18 @@ class SesionPreferencias (context: Context) {
         private const val SIN_SESION = -1L
     }
 
-    fun guardarSesion(idUsuario: Long, codigoRol: String) {
+    open fun guardarSesion(idUsuario: Long, codigoRol: String) {
         prefs.edit {
             putLong(CLAVE_ID_USUARIO, idUsuario)
             putString(CLAVE_ROL_USUARIO, codigoRol)
         }
     }
 
-    fun leerIdUsuario(): Long = prefs.getLong(CLAVE_ID_USUARIO, SIN_SESION)
+    open fun leerIdUsuario(): Long = prefs.getLong(CLAVE_ID_USUARIO, SIN_SESION)
 
-    fun leerRolUsuario(): String? = prefs.getString(CLAVE_ROL_USUARIO, null)
+    open fun leerRolUsuario(): String? = prefs.getString(CLAVE_ROL_USUARIO, null)
 
-    fun cerrarSesion() {
+    open fun cerrarSesion() {
         prefs.edit { clear() }
     }
 

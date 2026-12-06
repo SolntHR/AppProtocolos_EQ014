@@ -3,6 +3,7 @@ package com.example.appprotocolos_eq014.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.appprotocolos_eq014.data.remote.ErrorApi
+import com.example.appprotocolos_eq014.model.uistate.CambioClavePendiente
 import com.example.appprotocolos_eq014.model.uistate.LoginUiState
 import com.example.appprotocolos_eq014.repository.UsuarioRepository
 import com.example.appprotocolos_eq014.util.Validaciones
@@ -46,11 +47,25 @@ class LoginViewModel(
             _uiState.update { it.copy(isLoading = true) }
             try {
                 val usuario = usuarioRepository.login(estado.correo, estado.contrasena)
-                guardarSesion(usuario.id.toLong(), usuario.rolCodigo)
-                _uiState.update { it.copy(isLoading = false, loginExitoso = true) }
+                if (usuario.debeCambiarContrasena) {
+                    val pendiente = CambioClavePendiente(
+                        idUsuario = usuario.id.toLong(),
+                        correo = usuario.correo,
+                        rolCodigo = usuario.rolCodigo,
+                        claveTemporal = estado.contrasena
+                    )
+                    _uiState.update { it.copy(isLoading = false, cambioClavePendiente = pendiente) }
+                } else {
+                    guardarSesion(usuario.id.toLong(), usuario.rolCodigo)
+                    _uiState.update { it.copy(isLoading = false, loginExitoso = true) }
+                }
             } catch (e: ErrorApi) {
                 _uiState.update { it.copy(isLoading = false, errorContrasena = e.message) }
             }
         }
+    }
+
+    fun onCambioClaveCancelado() {
+        _uiState.update { it.copy(contrasena = "", cambioClavePendiente = null) }
     }
 }

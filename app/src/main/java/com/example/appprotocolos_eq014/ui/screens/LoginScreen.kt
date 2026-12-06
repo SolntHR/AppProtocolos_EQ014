@@ -40,13 +40,20 @@ fun LoginScreen(
     viewModel: LoginViewModel,
     onLoginExitoso: () -> Unit,
     onOlvidasteContrasena: () -> Unit = {},
-    onCrearCuenta: () -> Unit = {}
+    onCrearCuenta: () -> Unit = {},
+    onCambiarClaveTemporal: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.loginExitoso) {
         if (uiState.loginExitoso) {
             onLoginExitoso()
+        }
+    }
+
+    LaunchedEffect(uiState.cambioClavePendiente) {
+        if (uiState.cambioClavePendiente != null) {
+            onCambiarClaveTemporal()
         }
     }
 

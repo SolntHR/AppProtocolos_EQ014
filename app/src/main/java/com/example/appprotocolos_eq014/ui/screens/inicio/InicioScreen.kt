@@ -25,7 +25,8 @@ fun InicioScreen(
     onAsignarVisita: () -> Unit,
     onGestionUsuarios: () -> Unit,
     onInstrumentos: () -> Unit,
-    onProtocolosPorFormalizar: () -> Unit
+    onProtocolosPorFormalizar: () -> Unit,
+    onConfigurarSeguridad: () -> Unit = onAbrirPerfil
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -47,7 +48,8 @@ fun InicioScreen(
                     onAbrirActa = onAbrirVisita,
                     onAbrirPerfil = onAbrirPerfil,
                     onVerEquipos = onVerEquipos,
-                    onVerVisitas = onVerVisitas
+                    onVerVisitas = onVerVisitas,
+                    onConfigurarSeguridad = onConfigurarSeguridad
                 )
             }
             Rol.TECNICO, Rol.INGENIERO, Rol.JEFE_TECNICO -> {
@@ -60,7 +62,8 @@ fun InicioScreen(
                     onAsignarVisita = if (Rol.puedeAsignarVisitas(rol)) onAsignarVisita else null,
                     onGestionUsuarios = if (rol == Rol.JEFE_TECNICO) onGestionUsuarios else null,
                     onInstrumentos = if (rol == Rol.JEFE_TECNICO) onInstrumentos else null,
-                    onPorFormalizar = if (Rol.puedeFormalizar(rol)) onProtocolosPorFormalizar else null
+                    onPorFormalizar = if (Rol.puedeFormalizar(rol)) onProtocolosPorFormalizar else null,
+                    onConfigurarSeguridad = onConfigurarSeguridad
                 )
             }
             else -> {

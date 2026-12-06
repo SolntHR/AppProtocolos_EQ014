@@ -81,25 +81,6 @@ class RecuperarViewModel(
         }
     }
 
-    fun onYaTengoCodigo() {
-        val estado = _uiState.value
-        if (estado.cargando || estado.metodo != MetodoRecuperacion.CORREO) return
-        val errorCorreo = Validaciones.errorCorreo(estado.correo)
-        if (errorCorreo != null) {
-            _uiState.update { it.copy(errorCorreo = errorCorreo) }
-            return
-        }
-        _uiState.update {
-            it.copy(
-                codigoEnviado = true,
-                codigo = "",
-                mensajeCodigo = "Ingresa el código de activación recibido en tu correo personal.",
-                errorCodigo = null,
-                errorGeneral = null
-            )
-        }
-    }
-
     fun onVerificarCodigo() {
         val estado = _uiState.value
         if (estado.cargando || !estado.codigoEnviado) return

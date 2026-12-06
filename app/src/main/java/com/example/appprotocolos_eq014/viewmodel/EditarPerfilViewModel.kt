@@ -7,6 +7,7 @@ import com.example.appprotocolos_eq014.data.remote.ErrorApi
 import com.example.appprotocolos_eq014.model.uistate.EditarPerfilUiState
 import com.example.appprotocolos_eq014.repository.UsuarioRepository
 import com.example.appprotocolos_eq014.util.Validaciones
+import com.example.appprotocolos_eq014.util.ValidacionesPreguntaSeguridad
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,7 +47,9 @@ class EditarPerfilViewModel(
                         empresa = usuario.nombre,
                         cargo = usuario.contactoCargo.orEmpty(),
                         telefono = usuario.telefono,
-                        correo = usuario.correo
+                        correo = usuario.correo,
+                        preguntaActual = usuario.preguntaSeguridad,
+                        preguntaNueva = usuario.preguntaSeguridad
                     )
                 }
             } catch (e: ErrorApi) {
@@ -102,6 +105,85 @@ class EditarPerfilViewModel(
                 _uiState.update { it.copy(guardando = false, guardadoExitoso = true) }
             } catch (e: ErrorApi) {
                 _uiState.update { it.copy(guardando = false, errorGeneral = e.message) }
+            }
+        }
+    }
+
+    fun onPreguntaSeguridadCambia(valor: String) {
+        _uiState.update {
+            it.copy(
+                preguntaNueva = valor,
+                respuestaSeguridad = "",
+                errorPregunta = null,
+                errorRespuesta = null,
+                errorSeguridad = null,
+                mensajeSeguridad = null
+            )
+        }
+    }
+
+    fun onRespuestaSeguridadCambia(valor: String) {
+        _uiState.update { it.copy(respuestaSeguridad = valor, errorRespuesta = null, mensajeSeguridad = null) }
+    }
+
+    fun onAlternarRespuesta() {
+        _uiState.update { it.copy(respuestaVisible = !it.respuestaVisible) }
+    }
+
+    fun onContrasenaActualCambia(valor: String) {
+        _uiState.update { it.copy(contrasenaActual = valor, errorContrasenaActual = null, mensajeSeguridad = null) }
+    }
+
+    fun onAlternarContrasenaActual() {
+        _uiState.update { it.copy(contrasenaVisible = !it.contrasenaVisible) }
+    }
+
+    fun onGuardarPregunta() {
+        val estado = _uiState.value
+        if (estado.guardandoPregunta) return
+        val errores = ValidacionesPreguntaSeguridad.validar(
+            estado.preguntaNueva,
+            estado.respuestaSeguridad,
+            estado.contrasenaActual
+        )
+        _uiState.update {
+            it.copy(
+                errorPregunta = errores.pregunta,
+                errorRespuesta = errores.respuesta,
+                errorContrasenaActual = errores.contrasena,
+                errorSeguridad = null,
+                mensajeSeguridad = null
+            )
+        }
+        if (errores.hayErrores) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(guardandoPregunta = true) }
+            try {
+                val usuario = usuarioRepository.cambiarPregunta(
+                    idUsuario = idUsuario,
+                    correo = estado.correo,
+                    contrasenaActual = estado.contrasenaActual,
+                    pregunta = checkNotNull(estado.preguntaNueva),
+                    respuesta = estado.respuestaSeguridad
+                )
+                _uiState.update {
+                    it.copy(
+                        guardandoPregunta = false,
+                        preguntaActual = usuario.preguntaSeguridad,
+                        preguntaNueva = usuario.preguntaSeguridad,
+                        respuestaSeguridad = "",
+                        contrasenaActual = "",
+                        mensajeSeguridad = "Pregunta de seguridad actualizada"
+                    )
+                }
+            } catch (e: ErrorApi) {
+                _uiState.update {
+                    if (e.codigo == 401) {
+                        it.copy(guardandoPregunta = false, errorContrasenaActual = e.message)
+                    } else {
+                        it.copy(guardandoPregunta = false, errorSeguridad = e.message)
+                    }
+                }
             }
         }
     }

@@ -23,7 +23,10 @@ class ActaViewModel(
     private val visitaRepository: VisitaRepository,
     private val catalogoClienteRepository: RegistroCatalogoRepository,
     private val contexto: Context,
-    private val idVisita: Long
+    private val idVisita: Long,
+    private val notificarCierre: (String, String) -> Unit = { numeroOt, receptor ->
+        NotificacionesLocales.notificarVisitaCerrada(contexto, numeroOt, receptor)
+    }
 ) : ViewModel() {
     private val rolPuedeCerrar = sesionPreferencias.leerRolUsuario() in setOf("TECNICO", "INGENIERO")
     private val esCliente = sesionPreferencias.leerRolUsuario() == "CLIENTE"
@@ -114,7 +117,7 @@ class ActaViewModel(
                     rut = Validaciones.formatearRut(estado.receptorRut),
                     cargo = estado.receptorCargo.trim()
                 )
-                NotificacionesLocales.notificarVisitaCerrada(contexto, acta.numeroOt, estado.receptorNombre.trim())
+                notificarCierre(acta.numeroOt, estado.receptorNombre.trim())
                 val actaActualizada = visitaRepository.obtenerActa(idVisita, idUsuario)
                 _uiState.update {
                     it.copy(

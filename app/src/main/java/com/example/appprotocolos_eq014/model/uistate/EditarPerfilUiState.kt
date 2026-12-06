@@ -17,5 +17,17 @@ data class EditarPerfilUiState(
     val errorTelefono: String? = null,
     val errorGeneral: String? = null,
     val guardando: Boolean = false,
-    val guardadoExitoso: Boolean = false
+    val guardadoExitoso: Boolean = false,
+    val preguntaActual: String? = null,
+    val preguntaNueva: String? = null,
+    val respuestaSeguridad: String = "",
+    val respuestaVisible: Boolean = false,
+    val contrasenaActual: String = "",
+    val contrasenaVisible: Boolean = false,
+    val errorPregunta: String? = null,
+    val errorRespuesta: String? = null,
+    val errorContrasenaActual: String? = null,
+    val errorSeguridad: String? = null,
+    val mensajeSeguridad: String? = null,
+    val guardandoPregunta: Boolean = false
 )

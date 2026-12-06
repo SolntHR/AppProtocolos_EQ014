@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.appprotocolos_eq014.R
@@ -38,6 +39,18 @@ fun EncabezadoInicio(uiState: InicioUiState, onAbrirPerfil: () -> Unit) {
 }
 
 @Composable
+fun AvisoPreguntaSeguridad(onConfigurar: () -> Unit, modifier: Modifier = Modifier) {
+    TarjetaAcceso(
+        titulo = stringResource(R.string.inicio_aviso_seguridad_titulo),
+        detalle = stringResource(R.string.inicio_aviso_seguridad_detalle),
+        icono = R.drawable.ic_candado,
+        onClick = onConfigurar,
+        modifier = modifier,
+        destacada = true
+    )
+}
+
+@Composable
 fun InicioPersonalTerreno(
     uiState: InicioUiState,
     onAbrirVisita: (Long) -> Unit,
@@ -47,7 +60,8 @@ fun InicioPersonalTerreno(
     onAsignarVisita: (() -> Unit)? = null,
     onGestionUsuarios: (() -> Unit)? = null,
     onInstrumentos: (() -> Unit)? = null,
-    onPorFormalizar: (() -> Unit)? = null
+    onPorFormalizar: (() -> Unit)? = null,
+    onConfigurarSeguridad: () -> Unit = onAbrirPerfil
 ) {
     val abiertas = uiState.visitas.filter { !it.cerrada }
     val deHoy = abiertas.filter { it.fecha.take(10) == Fechas.hoy() }
@@ -57,6 +71,9 @@ fun InicioPersonalTerreno(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { EncabezadoInicio(uiState, onAbrirPerfil) }
+        if (uiState.faltaPreguntaSeguridad) item {
+            AvisoPreguntaSeguridad(onConfigurarSeguridad, Modifier.padding(horizontal = 20.dp))
+        }
         item {
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Accesos rápidos", style = MaterialTheme.typography.titleLarge)

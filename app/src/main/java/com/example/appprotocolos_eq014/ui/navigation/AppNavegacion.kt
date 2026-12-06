@@ -21,6 +21,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.appprotocolos_eq014.data.SesionPreferencias
 import com.example.appprotocolos_eq014.model.catalogos.EstadoProtocolo
+import com.example.appprotocolos_eq014.ui.screens.CambiarClaveScreen
 import com.example.appprotocolos_eq014.ui.screens.LoginScreen
 import com.example.appprotocolos_eq014.ui.screens.RegistroScreen
 import com.example.appprotocolos_eq014.viewmodel.RegistroViewModel
@@ -47,6 +48,7 @@ import com.example.appprotocolos_eq014.ui.screens.perfil.PerfilScreen
 import com.example.appprotocolos_eq014.viewmodel.EditarPerfilViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.appprotocolos_eq014.viewmodel.AppViewModelFactory
+import com.example.appprotocolos_eq014.viewmodel.CambiarClaveViewModel
 import com.example.appprotocolos_eq014.viewmodel.InicioViewModel
 import com.example.appprotocolos_eq014.viewmodel.LoginViewModel
 import com.example.appprotocolos_eq014.viewmodel.PerfilViewModel
@@ -74,6 +76,7 @@ import com.example.appprotocolos_eq014.viewmodel.FormularioVisitaViewModel
 
 object Rutas {
     const val LOGIN = "login"
+    const val CAMBIAR_CLAVE = "cambiar_clave"
     const val REGISTRO = "registro"
     const val INICIO = "inicio"
     const val VISITAS = "visitas"
@@ -82,7 +85,8 @@ object Rutas {
     const val DETALLE_VISITA = "visita/{$ARG_ID_VISITA}"
     const val DETALLE_EQUIPO = "equipo/{$ARG_ID_EQUIPO}"
     const val PERFIL = "perfil"
-    const val EDITAR_PERFIL = "editar_perfil"
+    const val ARG_IR_A_SEGURIDAD = "seguridad"
+    const val EDITAR_PERFIL = "editar_perfil?$ARG_IR_A_SEGURIDAD={$ARG_IR_A_SEGURIDAD}"
     const val FICHA_USUARIO = "ficha_usuario/{$ARG_ID_USUARIO}"
 
     const val RECUPERAR = "recuperar"
@@ -115,6 +119,8 @@ object Rutas {
         return "formulario" + if (argumentos.isEmpty()) "" else "?${argumentos.joinToString("&")}"
     }
     fun detalleProtocolo(idProtocolo: String) = "protocolo/$idProtocolo"
+    fun editarPerfil(irASeguridad: Boolean = false) =
+        if (irASeguridad) "editar_perfil?$ARG_IR_A_SEGURIDAD=true" else "editar_perfil"
     fun equipoNuevo(idInstalacion: Long? = null) =
         if (idInstalacion == null) "equipo_nuevo" else "equipo_nuevo?$ARG_ID_INSTALACION=$idInstalacion"
 }
@@ -174,8 +180,33 @@ fun AppNavegacion(modifier: Modifier = Modifier) {
                         }
                     },
                     onOlvidasteContrasena = { navController.navigate(Rutas.RECUPERAR) },
-                    onCrearCuenta = { navController.navigate(Rutas.REGISTRO) { launchSingleTop = true } }
+                    onCrearCuenta = { navController.navigate(Rutas.REGISTRO) { launchSingleTop = true } },
+                    onCambiarClaveTemporal = { navController.navigate(Rutas.CAMBIAR_CLAVE) { launchSingleTop = true } }
                 )
+            }
+            composable(Rutas.CAMBIAR_CLAVE) { entrada ->
+                val entradaLogin = remember(entrada) { navController.getBackStackEntry(Rutas.LOGIN) }
+                val loginViewModel: LoginViewModel =
+                    viewModel(viewModelStoreOwner = entradaLogin, factory = AppViewModelFactory.Factory)
+                val pendiente = remember(entrada) { loginViewModel.uiState.value.cambioClavePendiente }
+                if (pendiente == null) {
+                    LaunchedEffect(Unit) { navController.popBackStack(Rutas.LOGIN, inclusive = false) }
+                } else {
+                    val cambiarClaveViewModel: CambiarClaveViewModel =
+                        viewModel(factory = AppViewModelFactory.cambiarClave(pendiente))
+                    CambiarClaveScreen(
+                        viewModel = cambiarClaveViewModel,
+                        onContrasenaCambiada = {
+                            navController.navigate(Rutas.INICIO) {
+                                popUpTo(Rutas.LOGIN) { inclusive = true }
+                            }
+                        },
+                        onCancelar = {
+                            loginViewModel.onCambioClaveCancelado()
+                            navController.popBackStack(Rutas.LOGIN, inclusive = false)
+                        }
+                    )
+                }
             }
             composable(Rutas.REGISTRO) {
                 val registroViewModel: RegistroViewModel = viewModel(factory = AppViewModelFactory.Factory)
@@ -226,6 +257,7 @@ fun AppNavegacion(modifier: Modifier = Modifier) {
                     onAsignarVisita = { navController.navigate(Rutas.formularioVisita()) },
                     onGestionUsuarios = { navController.navigate(Rutas.USUARIOS) },
                     onInstrumentos = { navController.navigate(Rutas.INSTRUMENTOS) },
+                    onConfigurarSeguridad = { navController.navigate(Rutas.editarPerfil(irASeguridad = true)) },
                     onProtocolosPorFormalizar = {
                         navController.navegarPestana(Rutas.PROTOCOLOS)
                         navController.currentBackStackEntry?.savedStateHandle
@@ -411,17 +443,21 @@ fun AppNavegacion(modifier: Modifier = Modifier) {
                             popUpTo(navController.graph.id) { inclusive = true }
                         }
                     },
-                    onEditarPerfil = { navController.navigate(Rutas.EDITAR_PERFIL) },
+                    onEditarPerfil = { navController.navigate(Rutas.editarPerfil()) },
                     perfilActualizado = perfilActualizado,
                     onPerfilActualizadoConsumido = {
                         entrada.savedStateHandle[CLAVE_PERFIL_ACTUALIZADO] = false
                     }
                 )
             }
-            composable(Rutas.EDITAR_PERFIL) {
+            composable(
+                route = Rutas.EDITAR_PERFIL,
+                arguments = listOf(navArgument(Rutas.ARG_IR_A_SEGURIDAD) { type = NavType.BoolType; defaultValue = false })
+            ) { entrada ->
                 val editarPerfilViewModel: EditarPerfilViewModel = viewModel(factory = AppViewModelFactory.Factory)
                 EditarPerfilScreen(
                     viewModel = editarPerfilViewModel,
+                    irASeguridad = entrada.arguments?.getBoolean(Rutas.ARG_IR_A_SEGURIDAD) ?: false,
                     onVolver = { navController.popBackStack() },
                     onGuardado = {
                         navController.previousBackStackEntry

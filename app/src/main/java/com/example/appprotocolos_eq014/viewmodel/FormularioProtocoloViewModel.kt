@@ -37,7 +37,10 @@ import kotlin.math.roundToLong
 class FormularioProtocoloViewModel(
     private val sesion: SesionPreferencias,
     private val repository: ProtocoloRepository,
-    private val contexto: Context
+    private val contexto: Context,
+    private val notificarEstado: (String, EstadoProtocolo) -> Unit = { numero, estado ->
+        NotificacionesLocales.notificarEstadoProtocolo(contexto, numero, estado)
+    }
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FormularioProtocoloUiState())
     val uiState: StateFlow<FormularioProtocoloUiState> = _uiState.asStateFlow()
@@ -468,8 +471,7 @@ class FormularioProtocoloViewModel(
                 }
             }
 
-            NotificacionesLocales.notificarEstadoProtocolo(
-                contexto,
+            notificarEstado(
                 guardado.numero,
                 if (registrar) EstadoProtocolo.REGISTRADO_TERRENO else EstadoProtocolo.BORRADOR
             )

@@ -20,7 +20,10 @@ import kotlinx.coroutines.launch
 class ProtocolosViewModel(
     private val sesion: SesionPreferencias,
     private val repository: ProtocoloRepository,
-    private val contexto: Context
+    private val contexto: Context,
+    private val notificarEstado: (String, EstadoProtocolo) -> Unit = { numero, estado ->
+        NotificacionesLocales.notificarEstadoProtocolo(contexto, numero, estado)
+    }
 ) : ViewModel() {
     private val _lista = MutableStateFlow(ListaProtocolosUiState())
     val lista: StateFlow<ListaProtocolosUiState> = _lista.asStateFlow()
@@ -84,7 +87,7 @@ class ProtocolosViewModel(
             _detalle.update { it.copy(procesando = true, error = null) }
             try {
                 repository.cambiarEstado(d.id, nuevo, sesion.leerIdUsuario(), motivo)
-                NotificacionesLocales.notificarEstadoProtocolo(contexto, d.numero, nuevo)
+                notificarEstado(d.numero, nuevo)
                 _detalle.update { it.copy(procesando = false, mensaje = "Protocolo ${nuevo.etiqueta.lowercase()}") }
                 cargarDetalle(d.id)
             } catch (e: ErrorApi) {

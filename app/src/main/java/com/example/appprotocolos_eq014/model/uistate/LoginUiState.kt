@@ -7,5 +7,13 @@ data class LoginUiState(
     val errorCorreo: String? = null,
     val errorContrasena: String? = null,
     val isLoading: Boolean = false,
-    val loginExitoso: Boolean = false
+    val loginExitoso: Boolean = false,
+    val cambioClavePendiente: CambioClavePendiente? = null
+)
+
+data class CambioClavePendiente(
+    val idUsuario: Long,
+    val correo: String,
+    val rolCodigo: String,
+    val claveTemporal: String
 )

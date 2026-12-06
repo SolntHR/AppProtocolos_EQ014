@@ -47,7 +47,8 @@ class InicioViewModel(
                         primerNombre = nombrePersona.orEmpty().substringBefore(" "),
                         nombreCompleto = nombrePersona.orEmpty(),
                         rolNombre = usuario?.rolNombre.orEmpty(),
-                        empresa = if (rol == "CLIENTE") usuario?.nombre.orEmpty() else ""
+                        empresa = if (rol == "CLIENTE") usuario?.nombre.orEmpty() else "",
+                        faltaPreguntaSeguridad = usuario.preguntaSeguridad.isNullOrBlank()
                     )
                 }
                 when (rol) {

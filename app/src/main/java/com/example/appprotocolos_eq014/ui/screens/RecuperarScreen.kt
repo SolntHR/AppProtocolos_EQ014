@@ -63,7 +63,6 @@ fun RecuperarScreen(
         onCodigoCambia = viewModel::onCodigoCambia,
         onEnviarCodigo = viewModel::onEnviarCodigo,
         onVerificarCodigo = viewModel::onVerificarCodigo,
-        onYaTengoCodigo = viewModel::onYaTengoCodigo,
         onPreguntaCambia = viewModel::onPreguntaCambia,
         onRespuestaCambia = viewModel::onRespuestaCambia,
         onVerificarPregunta = viewModel::onVerificarPregunta,
@@ -83,7 +82,6 @@ fun RecuperarContent(
     onCodigoCambia: (String) -> Unit,
     onEnviarCodigo: () -> Unit,
     onVerificarCodigo: () -> Unit,
-    onYaTengoCodigo: () -> Unit,
     onPreguntaCambia: (String) -> Unit,
     onRespuestaCambia: (String) -> Unit,
     onVerificarPregunta: () -> Unit,
@@ -140,7 +138,7 @@ fun RecuperarContent(
                         if (uiState.metodo == MetodoRecuperacion.CORREO) {
                             Explicacion(
                                 "Escribe tu correo de acceso. El código de recuperación llegará a tu correo personal " +
-                                    "y vence en 10 minutos. Si tienes un código de activación, puedes ingresarlo directamente."
+                                        "y vence en 10 minutos."
                             )
                             if (uiState.codigoEnviado) {
                                 uiState.mensajeCodigo?.let {
@@ -176,13 +174,6 @@ fun RecuperarContent(
                                     icono = R.drawable.ic_correo,
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                TextButton(
-                                    onClick = onYaTengoCodigo,
-                                    enabled = !uiState.cargando,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text("Ya tengo un código de activación")
-                                }
                             }
                         } else {
                             Explicacion("Elige tu pregunta de seguridad y escribe la respuesta.")
@@ -297,7 +288,6 @@ private fun RecuperarPreview() {
             onCodigoCambia = {},
             onEnviarCodigo = {},
             onVerificarCodigo = {},
-            onYaTengoCodigo = {},
             onPreguntaCambia = {},
             onRespuestaCambia = {},
             onVerificarPregunta = {},

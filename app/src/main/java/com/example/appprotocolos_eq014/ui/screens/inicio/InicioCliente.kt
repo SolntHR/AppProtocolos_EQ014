@@ -20,10 +20,14 @@ fun InicioCliente(
     onAbrirActa: (Long) -> Unit,
     onAbrirPerfil: () -> Unit,
     onVerEquipos: () -> Unit,
-    onVerVisitas: () -> Unit
+    onVerVisitas: () -> Unit,
+    onConfigurarSeguridad: () -> Unit = onAbrirPerfil
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { EncabezadoInicio(uiState, onAbrirPerfil) }
+        if (uiState.faltaPreguntaSeguridad) item {
+            AvisoPreguntaSeguridad(onConfigurarSeguridad, Modifier.padding(horizontal = 20.dp))
+        }
         item {
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Tu información", style = MaterialTheme.typography.titleLarge)

@@ -68,7 +68,7 @@
     <string name="campo_empresa_obligatoria">Empresa cliente *</string>
     <string name="ayuda_perfil_fijo">No puedes cambiar tu propio perfil</string>
     <string name="ayuda_correo_cuenta">El correo identifica la cuenta y no se puede cambiar</string>
-    <string name="ayuda_contrasena_inicial">El correo de acceso se genera solo. Le enviaremos a este correo un código para que cree su contraseña.</string>
+    <string name="ayuda_contrasena_inicial">El correo de acceso se genera solo. Le enviaremos a este correo una clave temporal que deberá cambiar en su primer inicio de sesión.</string>
     <string name="historial_sin_protocolos">Este equipo aún no tiene protocolos visibles.</string>
     <string name="comparacion_titulo">Aislación · lectura a 1 min</string>
     <string name="comparacion_protocolo">Protocolo</string>
@@ -113,7 +113,7 @@
     <string name="titulo_recuperar">Recuperar contraseña</string>
     <string name="recuperar_respuesta">Tu respuesta</string>
     <string name="recuperar_titulo_nueva">Nueva contraseña</string>
-    <string name="recuperar_paso_nueva">Usa al menos 6 caracteres.</string>
+    <string name="recuperar_paso_nueva">Usa al menos 8 caracteres, con mayúscula, minúscula, número y un carácter especial.</string>
     <string name="recuperar_nueva">Nueva contraseña</string>
     <string name="recuperar_confirmar">Repite la nueva contraseña</string>
     <string name="recuperar_listo">Contraseña actualizada</string>
@@ -165,6 +165,17 @@
     <string name="registro_ya_tengo_cuenta">Ya tengo una cuenta</string>
     <string name="registro_volver_login">Volver a iniciar sesión</string>
     <string name="registro_exito">Cuenta creada</string>
-    <string name="registro_exito_detalle">Tu cuenta quedó registrada. Espera las instrucciones de acceso en tu correo personal y la asignación de tu rol.</string>
+    <string name="registro_exito_detalle">Tu cuenta quedó registrada. Cuando el Jefe técnico te asigne un rol, recibirás en tu correo personal una clave temporal para tu primer inicio de sesión.</string>
     <string name="registro_rol_pendiente">El administrador debe asignarte un rol antes de que puedas ingresar.</string>
+    <string name="cambiar_clave_titulo">Crea tu contraseña</string>
+    <string name="cambiar_clave_subtitulo">Primer inicio de sesión</string>
+    <string name="cambiar_clave_detalle">Ingresaste con la clave temporal que llegó a tu correo. Antes de continuar, crea una contraseña personal; la clave temporal dejará de funcionar.</string>
+    <string name="btn_guardar_y_continuar">Guardar y continuar</string>
+    <string name="perfil_seguridad_actual">Pregunta actual: %1$s</string>
+    <string name="perfil_seguridad_sin">Aún no tienes una pregunta de seguridad. Configúrala para poder recuperar tu contraseña sin depender del correo.</string>
+    <string name="inicio_aviso_seguridad_titulo">Pregunta de seguridad pendiente</string>
+    <string name="inicio_aviso_seguridad_detalle">Tu pregunta de seguridad aún no ha sido respondida, recuerda configurarla en tu perfil.</string>
+    <string name="perfil_seguridad_ayuda">Para guardarla, confirma con tu contraseña actual.</string>
+    <string name="perfil_contrasena_actual">Tu contraseña actual</string>
+    <string name="btn_guardar_pregunta">Guardar pregunta de seguridad</string>
 </resources>

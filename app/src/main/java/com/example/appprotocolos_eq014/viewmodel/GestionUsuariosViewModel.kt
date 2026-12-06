@@ -86,7 +86,7 @@ class GestionUsuariosViewModel(
 
     fun onUsuarioGuardado(esNuevo: Boolean) {
         cargarUsuarios()
-        _uiState.update { it.copy(mensaje = if (esNuevo) "Usuario agregado" else "Usuario actualizado") }
+        _uiState.update { it.copy(mensaje = if (esNuevo) "Usuario agregado. Se envió una clave temporal a su correo personal." else "Usuario actualizado") }
     }
 
     fun onMensajeMostrado() {

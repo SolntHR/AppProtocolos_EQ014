@@ -2,6 +2,8 @@ package com.example.appprotocolos_eq014.repository
 
 import com.example.appprotocolos_eq014.data.remote.ActualizarUsuarioRequest
 import com.example.appprotocolos_eq014.data.remote.CambiarActivoRequest
+import com.example.appprotocolos_eq014.data.remote.CambiarContrasenaRequest
+import com.example.appprotocolos_eq014.data.remote.CambiarPreguntaRequest
 import com.example.appprotocolos_eq014.data.remote.CambiarRolRequest
 import com.example.appprotocolos_eq014.data.remote.CrearUsuarioRequest
 import com.example.appprotocolos_eq014.data.remote.LoginRequest
@@ -88,6 +90,29 @@ class UsuarioRepository(private val usuarioApi: UsuarioApi = RetrofitClient.usua
 
     suspend fun cambiarActivo(idUsuario: Long, activo: Boolean): Usuario =
         llamarApi { usuarioApi.cambiarActivo(idUsuario, CambiarActivoRequest(activo)) }.aUsuario()
+
+    suspend fun cambiarContrasena(idUsuario: Long, correo: String, actual: String, nueva: String) {
+        val datos = CambiarContrasenaRequest(
+            actual = Seguridad.cifrarContrasena(correo, actual),
+            nueva = Seguridad.cifrarContrasena(correo, nueva)
+        )
+        sinContenidoApi { usuarioApi.cambiarContrasena(idUsuario, datos) }
+    }
+
+    suspend fun cambiarPregunta(
+        idUsuario: Long,
+        correo: String,
+        contrasenaActual: String,
+        pregunta: String,
+        respuesta: String
+    ): Usuario {
+        val datos = CambiarPreguntaRequest(
+            contrasena = Seguridad.cifrarContrasena(correo, contrasenaActual),
+            pregunta = pregunta,
+            respuesta = respuesta.trim()
+        )
+        return llamarApi { usuarioApi.cambiarPregunta(idUsuario, datos) }.aUsuario()
+    }
 
     suspend fun verificarPregunta(correo: String, pregunta: String, respuesta: String) =
         sinContenidoApi { usuarioApi.verificarPregunta(VerificarPreguntaRequest(correo.trim(), pregunta, respuesta.trim())) }

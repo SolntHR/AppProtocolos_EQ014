@@ -43,6 +43,9 @@ interface UsuarioApi {
     @PUT("usuarios/{id}/contrasena")
     suspend fun cambiarContrasena(@Path("id") id: Long, @Body datos: CambiarContrasenaRequest): Response<Unit>
 
+    @PUT("usuarios/{id}/pregunta")
+    suspend fun cambiarPregunta(@Path("id") id: Long, @Body datos: CambiarPreguntaRequest): UsuarioResponse
+
     @POST("usuarios/recuperacion/pregunta/verificar")
     suspend fun verificarPregunta(@Body datos: VerificarPreguntaRequest): Response<Unit>
 

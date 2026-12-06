@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,11 +29,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.appprotocolos_eq014.R
 import com.example.appprotocolos_eq014.model.uistate.EditarPerfilUiState
+import com.example.appprotocolos_eq014.model.uistate.PreguntasSeguridad
 import com.example.appprotocolos_eq014.ui.components.BarraSuperior
 import com.example.appprotocolos_eq014.ui.components.BotonPrincipal
 import com.example.appprotocolos_eq014.ui.components.BotonSecundario
 import com.example.appprotocolos_eq014.ui.components.CampoBloqueado
+import com.example.appprotocolos_eq014.ui.components.CampoContrasena
 import com.example.appprotocolos_eq014.ui.components.CampoTexto
+import com.example.appprotocolos_eq014.ui.components.MensajeAvisoProtocolo
+import com.example.appprotocolos_eq014.ui.components.SelectorDesplegable
+import com.example.appprotocolos_eq014.ui.components.TarjetaSeccion
 import com.example.appprotocolos_eq014.ui.theme.AppProtocolos_EQ014Theme
 import com.example.appprotocolos_eq014.viewmodel.EditarPerfilViewModel
 
@@ -40,7 +46,8 @@ import com.example.appprotocolos_eq014.viewmodel.EditarPerfilViewModel
 fun EditarPerfilScreen(
     viewModel: EditarPerfilViewModel,
     onVolver: () -> Unit,
-    onGuardado: () -> Unit
+    onGuardado: () -> Unit,
+    irASeguridad: Boolean = false
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -57,7 +64,14 @@ fun EditarPerfilScreen(
         onCargoCambia = viewModel::onCargoCambia,
         onTelefonoCambia = viewModel::onTelefonoCambia,
         onGuardar = viewModel::onGuardar,
-        onVolver = onVolver
+        onVolver = onVolver,
+        onPreguntaCambia = viewModel::onPreguntaSeguridadCambia,
+        onRespuestaCambia = viewModel::onRespuestaSeguridadCambia,
+        onAlternarRespuesta = viewModel::onAlternarRespuesta,
+        onContrasenaActualCambia = viewModel::onContrasenaActualCambia,
+        onAlternarContrasenaActual = viewModel::onAlternarContrasenaActual,
+        onGuardarPregunta = viewModel::onGuardarPregunta,
+        irASeguridad = irASeguridad
     )
 }
 
@@ -69,9 +83,25 @@ fun EditarPerfilContent(
     onCargoCambia: (String) -> Unit,
     onTelefonoCambia: (String) -> Unit,
     onGuardar: () -> Unit,
-    onVolver: () -> Unit
+    onVolver: () -> Unit,
+    onPreguntaCambia: (String) -> Unit = {},
+    onRespuestaCambia: (String) -> Unit = {},
+    onAlternarRespuesta: () -> Unit = {},
+    onContrasenaActualCambia: (String) -> Unit = {},
+    onAlternarContrasenaActual: () -> Unit = {},
+    onGuardarPregunta: () -> Unit = {},
+    irASeguridad: Boolean = false
 ) {
     val ayudaJefe = stringResource(R.string.ayuda_solo_jefe)
+    val scrollState = rememberScrollState()
+
+    // Al llegar desde el aviso del inicio, baja hasta la sección de la pregunta de seguridad (la última del formulario).
+    LaunchedEffect(irASeguridad, uiState.isLoading) {
+        if (irASeguridad && !uiState.isLoading) {
+            withFrameNanos { }  // espera a que el formulario se dibuje para conocer su alto
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -90,7 +120,7 @@ fun EditarPerfilContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .imePadding()
                 .padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -188,6 +218,62 @@ fun EditarPerfilContent(
                 onClick = onVolver,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            TarjetaSeccion(titulo = stringResource(R.string.registro_seguridad)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = uiState.preguntaActual
+                            ?.let { stringResource(R.string.perfil_seguridad_actual, it) }
+                            ?: stringResource(R.string.perfil_seguridad_sin),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    SelectorDesplegable(
+                        etiqueta = stringResource(R.string.registro_pregunta),
+                        opciones = PreguntasSeguridad.lista,
+                        seleccion = uiState.preguntaNueva,
+                        textoDe = { it },
+                        onSeleccion = onPreguntaCambia,
+                        error = uiState.errorPregunta,
+                        habilitado = !uiState.guardandoPregunta
+                    )
+                    CampoContrasena(
+                        valor = uiState.respuestaSeguridad,
+                        onValorCambia = onRespuestaCambia,
+                        etiqueta = stringResource(R.string.registro_respuesta),
+                        visible = uiState.respuestaVisible,
+                        onAlternarVisible = onAlternarRespuesta,
+                        error = uiState.errorRespuesta,
+                        habilitado = !uiState.guardandoPregunta,
+                        descripcionVisibilidad = stringResource(
+                            if (uiState.respuestaVisible) R.string.registro_ocultar_respuesta
+                            else R.string.registro_mostrar_respuesta
+                        )
+                    )
+                    Text(
+                        text = stringResource(R.string.perfil_seguridad_ayuda),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    CampoContrasena(
+                        valor = uiState.contrasenaActual,
+                        onValorCambia = onContrasenaActualCambia,
+                        etiqueta = stringResource(R.string.perfil_contrasena_actual),
+                        visible = uiState.contrasenaVisible,
+                        onAlternarVisible = onAlternarContrasenaActual,
+                        error = uiState.errorContrasenaActual,
+                        habilitado = !uiState.guardandoPregunta
+                    )
+                    uiState.errorSeguridad?.let { MensajeAvisoProtocolo(it) }
+                    uiState.mensajeSeguridad?.let { MensajeAvisoProtocolo(it, esError = false) }
+                    BotonPrincipal(
+                        texto = stringResource(R.string.btn_guardar_pregunta),
+                        onClick = onGuardarPregunta,
+                        habilitado = !uiState.guardandoPregunta,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
         }
     }
 }

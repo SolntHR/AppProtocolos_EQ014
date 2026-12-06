@@ -21,5 +21,6 @@ data class InicioUiState(
     val actasCliente: List<Visita> = emptyList(),
     val usuariosPendientes: Int = 0,
     val protocolosPorFormalizar: Int = 0,
+    val faltaPreguntaSeguridad: Boolean = false,
     val error: String? = null
 )
